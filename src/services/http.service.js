@@ -24,7 +24,6 @@ export const httpService = {
     return ajax(endpoint, 'DELETE', data)
   },
 }
-
 // Core request function
 async function ajax(endpoint, method = 'GET', data = null, params = null) {
   // Normalize slashes and avoid double "//"
@@ -32,7 +31,7 @@ async function ajax(endpoint, method = 'GET', data = null, params = null) {
   const url = `${BASE_URL}/${cleanEndpoint}`
 
   const options = { url, method, data, params }
-
+console.log('HTTP GET', url, 'params:', params)
   try {
     const res = await axios(options)
     return res.data

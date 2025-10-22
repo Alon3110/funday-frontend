@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { taskService } from '../services/tasks'
+import { TaskFilter } from '../components/TaskFilter'
 
 export function TaskIndex() {
   const [tasks, setTasks] = useState([])
@@ -7,16 +8,13 @@ export function TaskIndex() {
   const [filterBy, setFilterBy] = useState({ txt: '', status: '' })
 
   useEffect(() => {
-    loadTasks()
+    loadTasks(filterBy)
   }, [filterBy])
 
-  async function loadTasks() {
-    try {
-      const data = await taskService.query()
-      setTasks(data)
-    } catch (err) {
-      console.error('Failed to load tasks', err)
-    }
+  async function loadTasks(currFilter) {
+    console.log('TaskIndex → calling service with:', currFilter)
+    const data = await taskService.query(currFilter)
+    setTasks(data)
   }
 
   function onFilterChange(partial) {

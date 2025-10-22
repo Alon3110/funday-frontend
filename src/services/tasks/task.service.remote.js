@@ -10,7 +10,12 @@ export const taskService = {
 const BASE = 'tasks'
 
 async function query(filterBy = {}) {
+    
     const res = await httpService.get('tasks', filterBy)
+    console.log(filterBy);
+    
+    console.log('from service',res);
+    
     return Array.isArray(res) ? res : (res?.tasks ?? [])
     // return httpService.get(BASE, filterBy)
 }

@@ -4,10 +4,11 @@ import { taskService } from '../services/tasks'
 export function TaskIndex() {
   const [tasks, setTasks] = useState([])
   const [title, setTitle] = useState('')
+  const [filterBy, setFilterBy] = useState({ txt: '', status: '' })
 
   useEffect(() => {
     loadTasks()
-  }, [])
+  }, [filterBy])
 
   async function loadTasks() {
     try {
@@ -16,6 +17,13 @@ export function TaskIndex() {
     } catch (err) {
       console.error('Failed to load tasks', err)
     }
+  }
+
+  function onFilterChange(partial) {
+    setFilterBy(prev => ({ ...prev, ...partial }))
+  }
+  function onFilterClear() {
+    setFilterBy({ txt: '', status: '' })
   }
 
   async function onAdd(ev) {
@@ -40,6 +48,11 @@ export function TaskIndex() {
     <section style={{ maxWidth: 480, margin: '2rem auto' }}>
       <h2>Tasks</h2>
 
+      <TaskFilter
+        filterBy={filterBy}
+        onChange={onFilterChange}
+        onClear={onFilterClear}
+      />
       <form onSubmit={onAdd} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
         <input
           value={title}

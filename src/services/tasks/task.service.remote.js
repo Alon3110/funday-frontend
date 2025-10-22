@@ -9,8 +9,10 @@ export const taskService = {
 
 const BASE = 'tasks'
 
-async function query(filterBy) {
-   return httpService.get(BASE, filterBy)
+async function query(filterBy = {}) {
+    const res = await httpService.get('tasks', filterBy)
+    return Array.isArray(res) ? res : (res?.tasks ?? [])
+    // return httpService.get(BASE, filterBy)
 }
 
 function getById(taskId) {

@@ -1,11 +1,23 @@
 import { useEffect, useState } from 'react'
-import { taskService } from '../services/tasks'
-import { TaskFilter } from '../components/TaskFilter'
+import { taskService } from '../services/tasks/task.service.remote.js'
+import { TaskFilter } from '../components/TaskFilter.jsx'
+import { TaskPreview } from '../components/TaskPreview.jsx'
 
 export function TaskIndex() {
   const [tasks, setTasks] = useState([])
   const [title, setTitle] = useState('')
   const [filterBy, setFilterBy] = useState({ txt: '', status: '' })
+
+  async function onSave(updated) {
+    // PUT (has id) or POST (no id) via service
+    await taskService.save(updated)
+    await loadTasks(filterBy)
+  }
+  
+  async function onDelete(id) {
+    await taskService.remove(id)
+    setTasks(prev => prev.filter(t => (t.id || t._id) !== id))
+  }
 
   useEffect(() => {
     loadTasks(filterBy)
@@ -35,7 +47,7 @@ export function TaskIndex() {
         created_at: new Date().toISOString(),
       })
       setTitle('')
-      loadTasks()
+      loadTasks(filterBy)
     } catch (err) {
       console.error('Failed to add task', err)
     }
@@ -61,9 +73,14 @@ export function TaskIndex() {
         <button>Add</button>
       </form>
 
-      <ul>
+      <ul style={{ paddingLeft: 16 }}>
         {tasks.map((t) => (
-          <li key={t._id || t.id}>{t.title} — {t.status}</li>
+          <TaskPreview
+            key={t.id || t._id}
+            task={t}
+            onSave={onSave}
+            onDelete={onDelete}
+          />
         ))}
       </ul>
     </section>

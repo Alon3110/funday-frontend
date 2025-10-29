@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { Draggable } from '@hello-pangea/dnd'
 
-export function TaskPreview({ task, onSave, onDelete }) {
+export function TaskPreview({ task, index, onSave, onDelete }) {
   const [isEdit, setIsEdit] = useState(false)
   const [form, setForm] = useState({
     title: task.title || '',
@@ -17,35 +18,45 @@ export function TaskPreview({ task, onSave, onDelete }) {
     setIsEdit(false)
   }
 
-  const id = task.id || task._id
-
-  if (isEdit) {
-    return (
-      <li style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-        <input
-          name="title"
-          value={form.title}
-          onChange={handleChange}
-          style={{ flex: 1 }}
-        />
-        <select name="status" value={form.status} onChange={handleChange}>
-          <option value="pending">Pending</option>
-          <option value="in-progress">In-progress</option>
-          <option value="done">Done</option>
-        </select>
-        <button onClick={handleSave}>Save</button>
-        <button onClick={() => setIsEdit(false)}>Cancel</button>
-      </li>
-    )
-  }
+  const id = String(task.id || task._id)
 
   return (
-    <li style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-      <span style={{ flex: 1 }}>
-        {task.title} — {task.status}
-      </span>
-      <button onClick={() => setIsEdit(true)}>Edit</button>
-      <button onClick={() => onDelete(id)}>Delete</button>
-    </li>
+    <Draggable draggableId={id} index={index} isDragDisabled={isEdit}>
+      {(provided, snapshot) => {
+        const draggableProps = isEdit ? {} : { ...provided.draggableProps, ...provided.dragHandleProps }
+        return (
+          <li
+            ref={provided.innerRef}
+            {...draggableProps}
+          >
+            {isEdit ? (
+              <>
+                <input
+                  name="title"
+                  value={form.title}
+                  onChange={handleChange}
+                  style={{ flex: 1 }}
+                />
+                <select name="status" value={form.status} onChange={handleChange}>
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In-progress</option>
+                  <option value="done">Done</option>
+                </select>
+                <button className="preview-btn" onClick={handleSave}>Save</button>
+                <button className="preview-btn" onClick={() => setIsEdit(false)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <span>
+                  {task.title} — {task.status}
+                </span>
+                <button className="preview-btn" onClick={() => setIsEdit(true)}>Edit</button>
+                <button className="preview-btn" onClick={() => onDelete(id)}>Delete</button>
+              </>
+            )}
+          </li>
+        )
+      }}
+    </Draggable>
   )
 }

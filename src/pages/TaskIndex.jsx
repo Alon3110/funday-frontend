@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import { taskService } from '../services/tasks/task.service.remote.js'
 import { TaskFilter } from '../components/TaskFilter.jsx'
-import { TaskPreview } from '../components/TaskPreview.jsx'
+import { DragDropContext } from '@hello-pangea/dnd'
+import { TaskList } from '../components/TaskList.jsx'
+
+const STATUSES = ['pending', 'in-progress', 'done']
+const titlesByStatus = {
+  'pending': 'Pending',
+  'in-progress': 'In-progress',
+  'done': 'Done',
+}
 
 export function TaskIndex() {
   const [tasks, setTasks] = useState([])
@@ -53,36 +61,55 @@ export function TaskIndex() {
     }
   }
 
+  async function handleDragEnd(result) {
+    const { destination, source, draggableId } = result
+    if (!destination) return
+    if (destination.droppableId === source.droppableId && destination.index === source.index) return
+
+    const id = String(draggableId)
+    const task = tasks.find(t => String(t.id || t._id) === id)
+    if (!task) return
+
+    if (source.droppableId !== destination.droppableId) {
+      await onSave({ ...task, status: destination.droppableId })
+    }
+
+    await loadTasks(filterBy)
+  }
 
   return (
-    <section style={{ maxWidth: 480, margin: '2rem auto' }}>
-      <h2>Tasks</h2>
+    <section className="main-container">
+      <h2 className="headline">Tasks</h2>
 
       <TaskFilter
         filterBy={filterBy}
         onChange={onFilterChange}
         onClear={onFilterClear}
       />
-      <form onSubmit={onAdd} style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+      <form onSubmit={onAdd}>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="New task title"
           style={{ flex: 1 }}
         />
-        <button>Add</button>
+        <button className="add-btn">Add</button>
       </form>
 
-      <ul style={{ paddingLeft: 16 }}>
-        {tasks.map((t) => (
-          <TaskPreview
-            key={t.id || t._id}
-            task={t}
-            onSave={onSave}
-            onDelete={onDelete}
-          />
-        ))}
-      </ul>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <div className="list-container">
+          {STATUSES.map(st => (
+            <TaskList
+              key={st}
+              columnId={st}
+              title={titlesByStatus[st]}
+              tasks={tasks.filter(t => (t.status || 'pending') === st)}
+              onSave={onSave}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      </DragDropContext>
     </section>
   )
 }

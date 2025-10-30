@@ -21,7 +21,7 @@ export function TaskIndex() {
     await taskService.save(updated)
     await loadTasks(filterBy)
   }
-  
+
   async function onDelete(id) {
     await taskService.remove(id)
     setTasks(prev => prev.filter(t => (t.id || t._id) !== id))
@@ -78,23 +78,18 @@ export function TaskIndex() {
   }
 
   return (
-    <section className="main-container">
-      <h2 className="headline">Tasks</h2>
+    <section className="index-container">
 
-      <TaskFilter
-        filterBy={filterBy}
-        onChange={onFilterChange}
-        onClear={onFilterClear}
-      />
-      <form onSubmit={onAdd}>
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="New task title"
-          style={{ flex: 1 }}
+      <header className="index-header">
+        
+        <h2 >Tasks</h2>
+        
+        <TaskFilter
+          filterBy={filterBy}
+          onChange={onFilterChange}
+          onClear={onFilterClear}
         />
-        <button className="add-btn">Add</button>
-      </form>
+      </header>
 
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="list-container">
@@ -108,6 +103,15 @@ export function TaskIndex() {
               onDelete={onDelete}
             />
           ))}
+          <form className="add-task-line" onSubmit={onAdd}>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="New task title"
+              style={{ flex: 1 }}
+            />
+            <button className="add-btn">Add</button>
+          </form>
         </div>
       </DragDropContext>
     </section>

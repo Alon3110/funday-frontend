@@ -1,5 +1,7 @@
-import { TaskIndex } from './pages/TaskIndex'
+import { TaskIndex } from './pages/TaskIndex.jsx'
 
 export function App() {
-  return <TaskIndex />
+  return <div className="main-container">
+    <TaskIndex />
+    </div>
 }
